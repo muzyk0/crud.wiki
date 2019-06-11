@@ -13,6 +13,8 @@
   - [params](#params)
   - [routes](#routes)
   - [query](#query)
+- [Request validation](#request-validation)
+- [IntelliSense](#intellisense)
 
 ## Install
 
@@ -58,7 +60,7 @@ We've done with the service so let's create a **controller**:
 
 ```typescript
 import { Controller } from '@nestjs/common';
-import { Crud } from '@nestjsx/crud';
+import { Crud, CrudController } from '@nestjsx/crud';
 
 import { Company } from './company.entity';
 import { CompaniesService } from './companies.service';
@@ -69,7 +71,7 @@ import { CompaniesService } from './companies.service';
   },
 })
 @Controller('companies')
-export class CompaniesController {
+export class CompaniesController implements CrudController<Company> {
   constructor(public service: CompaniesService) {}
 }
 ```
@@ -162,7 +164,7 @@ _Status codes:_ 200 | 404
 
 ## Options
 
-`Crud()` decorator accepts the following options:
+`Crud()` decorator accepts the following `CrudOptions`:
 
 ### model
 
@@ -454,3 +456,82 @@ _Optional_
 If `Caching Results` is implemented on you project, then you can set up default `cache` in milliseconds for GET response data.
 
 Cache can be reseted by using `cache=0` query parameter in your GET requests.
+
+## Request validation
+
+Query params and path params validation is performed by an interceptor. It parses query and path parameters and then validates them.
+
+Body request validation is done by `ValidationPipe`. It uses `model.type` from `CrudOptions` as a DTO that describes validation rules. We distinguish body validation on `create` and `update` methods. This was achieved by using [validation groups](https://github.com/typestack/class-validator#validation-groups).
+
+Let's take a look at this example:
+
+```typescript
+import { Entity, Column, OneToMany } from 'typeorm';
+import { IsOptional, IsString, MaxLength, IsNotEmpty } from 'class-validator';
+import { Type } from 'class-transformer';
+import { CrudValidationGroups } from '@nestjsx/crud';
+
+import { BaseEntity } from '../base-entity';
+import { User } from '../users/user.entity';
+import { Project } from '../projects/project.entity';
+
+const { CREATE, UPDATE } = CrudValidationGroups;
+
+@Entity('companies')
+export class Company extends BaseEntity {
+  @IsOptional({ groups: [UPDATE] })
+  @IsNotEmpty({ groups: [CREATE] })
+  @IsString({ always: true })
+  @MaxLength(100, { always: true })
+  @Column({ type: 'varchar', length: 100, nullable: false })
+  name: string;
+
+  @IsOptional({ groups: [UPDATE] })
+  @IsNotEmpty({ groups: [CREATE] })
+  @IsString({ groups: [CREATE, UPDATE] })
+  @MaxLength(100, { groups: [CREATE, UPDATE] })
+  @Column({ type: 'varchar', length: 100, nullable: false, unique: true })
+  domain: string;
+
+  @IsOptional({ always: true })
+  @IsString({ always: true })
+  @Column({ type: 'text', nullable: true, default: null })
+  description: string;
+
+  /**
+   * Relations
+   */
+
+  @OneToMany((type) => User, (u) => u.company)
+  @Type((t) => User)
+  users: User[];
+
+  @OneToMany((type) => Project, (p) => p.company)
+  projects: Project[];
+}
+```
+
+You can import `CrudValidationGroups` enum and set up validation rules for each field on firing of `POST`, `PATCH` requests or both of them.
+
+## IntelliSense
+
+Please, keep in mind that we compose crud controllers by the logic inside our `@Crud()` class decorator. And there are some unpleasant but not very significant side effects of this approach.
+
+First, there is no IntelliSense on composed methods. That's why we need to use `CrudController` interface. This will help to make sure that you're injecting proper `CrudService`. 
+
+Second, even after adding `CrudController` interface you still wouldn't see composed methods, accessible from `this` keyword, furthermore, you'll get a TS error. In order to solve this, you can do as follows:
+
+```typescript
+...
+import { Crud, CrudController } from '@nestjsx/crud';
+
+@Crud(Hero)
+@Controller('heroes')
+export class HeroesCrud implements CrudController<Hero> {
+  constructor(public service: HeroesService) {}
+
+  get base(): CrudController<Hero> {
+    return this;
+  }
+}
+```
