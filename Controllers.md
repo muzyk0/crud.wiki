@@ -7,6 +7,11 @@
 - [Install](#install)
 - [Getting started](#getting-started)
 - [API endpoints](#api-endpoints)
+- [Options](#options)
+  - [model](#model-options)
+  - [validation](#validation-options)
+  - [params](#params-options)
+  - [routes](#routes-options)
 
 ## Install
 
@@ -153,3 +158,120 @@ _Status codes:_ 200 | 400 | 404
 _Request Params:_ `:id` - some resource field (slug)  
 _Result:_: empty | resource object | error object  
 _Status codes:_ 200 | 404
+
+## Options
+
+`Crud()` decorator accepts the following options:
+
+### model options
+
+```typescript
+{
+  model: {
+    type: Entity|Model|DTO
+  },
+}
+```
+
+_Required_  
+`Entity`, `Model` or `DTO` class must be provided here. Everything else described bellow is optional. It's needed for a built in validation based on NestJS `ValidationPipe`.
+
+### validation options
+
+```typescript
+{
+  validation?: ValidationPipeOptions | false;
+}
+```
+
+_Optional_  
+Accepts `ValidationPipe` options or `false` if you want to use your own validation implementation.
+
+### params options
+
+```typescript
+{
+  params?: {
+    [key: string]: {
+      field: string;
+      type: 'number' | 'string' | 'uuid';
+      primary?: boolean;
+    },
+  },
+}
+```
+
+_Optional_  
+By default `@Crud()` decorator will use `id` with the type `number` as a primary slug param.
+
+If you have, for instance, a resorce field called `slug`
+or whatever, it's a UUID and you need it to be a primary slug by which your resource should be fetched, you can set up this params options:
+
+```typescript
+{
+  params: {
+    slug: {
+      field: 'slug',
+      type: 'uuid',
+      primary: true,
+    },
+  },
+}
+```
+
+If you have a controller path with that looks kinda similar to this `/companies/:companyId/users` you need to add this param option:
+
+```typescript
+{
+  params: {
+    ...
+    companyId: {
+      field: 'companyId',
+      type: 'number'
+    },
+  },
+}
+```
+
+### routes options
+
+```typescript
+{
+  routes?: {
+    getManyBase?: {
+      interceptors?: [],
+      decorators?: [],
+    },
+    getOneBase?: {
+      interceptors?: [],
+      decorators?: [],
+    },
+    createOneBase?: {
+      interceptors?: [],
+      decorators?: [],
+    },
+    createManyBase?: {
+      interceptors?: [],
+      decorators?: [],
+    },
+    updateOneBase: {
+      interceptors?: [],
+      decorators?: [],
+      allowParamsOverride?: boolean,
+    },
+    deleteOneBase?: {
+      interceptors?: [],
+      decorators?: [],
+      returnDeleted?: boolean,
+    },
+  }
+}
+```
+
+_Optional_  
+It's a set of options for each of the generated routes. 
+
+`interceptors` - an array of your custom interceptors  
+`decorators` - an array of your custom decorators  
+`allowParamsOverride` - whether or not to allow body data be overriten by the URL params on PATH request. Default: `false`  
+`returnDeleted` - whether or not an entity object should be returned in the response body on DELETE request. Default: `false`
