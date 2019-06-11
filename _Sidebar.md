@@ -1,6 +1,7 @@
 ### Nestjsx/crud Wiki
 
 - [Home](https://github.com/nestjsx/crud/wiki)
-- [Crud](https://github.com/nestjsx/crud/wiki/Crud)
+- [Controllers](https://github.com/nestjsx/crud/wiki/Controllers)
   - [Install](https://github.com/nestjsx/crud/wiki/Crud#install)
   - [Getting started](https://github.com/nestjsx/crud/wiki/Crud#getting-started)
+  - [API endpoints](https://github.com/nestjsx/crud/wiki/Crud#api-endpoints)
