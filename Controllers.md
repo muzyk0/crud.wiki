@@ -8,10 +8,11 @@
 - [Getting started](#getting-started)
 - [API endpoints](#api-endpoints)
 - [Options](#options)
-  - [model](#model-options)
-  - [validation](#validation-options)
-  - [params](#params-options)
-  - [routes](#routes-options)
+  - [model](#model)
+  - [validation](#validation)
+  - [params](#params)
+  - [routes](#routes)
+  - [query](#query)
 
 ## Install
 
@@ -163,7 +164,7 @@ _Status codes:_ 200 | 404
 
 `Crud()` decorator accepts the following options:
 
-### model options
+### model
 
 ```typescript
 {
@@ -173,10 +174,11 @@ _Status codes:_ 200 | 404
 }
 ```
 
-_Required_  
+_Required_
+
 `Entity`, `Model` or `DTO` class must be provided here. Everything else described bellow is optional. It's needed for a built in validation based on NestJS `ValidationPipe`.
 
-### validation options
+### validation
 
 ```typescript
 {
@@ -184,10 +186,11 @@ _Required_
 }
 ```
 
-_Optional_  
+_Optional_
+
 Accepts `ValidationPipe` options or `false` if you want to use your own validation implementation.
 
-### params options
+### params
 
 ```typescript
 {
@@ -201,7 +204,8 @@ Accepts `ValidationPipe` options or `false` if you want to use your own validati
 }
 ```
 
-_Optional_  
+_Optional_
+
 By default `@Crud()` decorator will use `id` with the type `number` as a primary slug param.
 
 If you have, for instance, a resorce field called `slug`
@@ -233,7 +237,7 @@ If you have a controller path with that looks kinda similar to this `/companies/
 }
 ```
 
-### routes options
+### routes
 
 ```typescript
 {
@@ -268,10 +272,185 @@ If you have a controller path with that looks kinda similar to this `/companies/
 }
 ```
 
-_Optional_  
+_Optional_
+
 It's a set of options for each of the generated routes. 
 
 `interceptors` - an array of your custom interceptors  
 `decorators` - an array of your custom decorators  
 `allowParamsOverride` - whether or not to allow body data be overriten by the URL params on PATH request. Default: `false`  
 `returnDeleted` - whether or not an entity object should be returned in the response body on DELETE request. Default: `false`
+
+### query
+
+```typescript
+{
+  query?: {
+    allow?: string[];
+    exclude?: string[];
+    persist?: string[];
+    filter?: QueryFilter[];
+    join?: JoinOptions;
+    sort?: QuerySort[];
+    limit?: number;
+    maxLimit?: number;
+    cache?: number | false;
+  }
+}
+```
+
+_Optional_
+
+It's a set of query options fro GET request.
+
+#### allow
+
+```typescript
+{
+  allow: ['name', 'email'];
+}
+```
+
+_Optional_
+
+An Array of fields that are allowed to be received in GET requests. If empty or _undefined_ - allow all.
+
+#### exclude
+
+```typescript
+{
+  exclude: ['accessToken'];
+}
+```
+
+_Optional_
+
+An Array of fields that will be excluded from the GET response (and not queried from the DB).
+
+#### persist
+
+```typescript
+{
+  persist: ['createdAt'];
+}
+```
+
+_Optional_
+
+An Array of fields that will be always persisted in GET response.
+
+#### filter
+
+```typescript
+{
+  filter: [
+    {
+      field: 'isActive',
+      operator: 'ne',
+      value: false,
+    },
+  ];
+}
+```
+
+_Optional_
+
+An Array of `filter` objects that will be merged (combined) with query `filter` if those are passed in GET request. If not - `filter` will be added to the DB query as a stand-alone condition.
+
+If multiple items are added, they will be interpreted as `AND` type of conditions.
+
+#### join
+
+```typescript
+{
+  join: {
+    profile: {
+      persist: ['name'],
+      eager: true,
+    },
+    tasks: {
+      allow: ['content'],
+    },
+    notifications: {
+      exclude: ['token']
+    },
+    company: {},
+    'company.projects': {
+      persist: ['status']
+    },
+    'users.projects.tasks': {
+      exclude: ['description'],
+    },
+  }
+}
+```
+
+_Optional_
+
+An Object of relations that allowed to be fetched by passing `join` query parameter in GET requests.
+
+Each key of `join` object must **strongly match** the name of the corresponding resource relation. If particular relation name **is not** present in this option, then user **will not be able** to get this relational objects in GET request.
+
+Each relation option can have (all below are optional):
+
+`allow` - an Array of fields that are allowed to be received in GET requests. If empty or _undefined_ - allow all.  
+`exclude` - an Array of fields that will be excluded from the GET response (and not queried from the DB).  
+`persist` - an Array of fields that will be always persisted in GET response.  
+`eager` - type `boolean` - whether or not current relation should persist in every GET response.
+
+#### sort
+
+```typescript
+{
+  sort: [
+    {
+      field: 'id',
+      order: 'DESC',
+    },
+  ];
+}
+```
+
+_Optional_
+
+An Array of `sort` objects that will be merged (combined) with query `sort` if those are passed in GET request. If not - `sort` will be added to the DB query as a stand-alone condition.
+
+#### limit
+
+```typescript
+{
+  limit: 25,
+}
+```
+
+_Optional_
+
+Default `limit` that will be aplied to the DB query.
+
+#### maxLimit
+
+```typescript
+{
+  maxLimit: 100,
+}
+```
+
+_Optional_
+
+Max amount of results that can be queried in GET request.
+
+**_Notice:_** **_it's strongly recommended to set up this option. Otherwise DB query will be executed without any LIMIT if no `limit` was passed in the query or if the `limit` option hasn't been set up in crud options_**.
+
+#### cache
+
+```typescript
+{
+  cache: 2000,
+}
+```
+
+_Optional_
+
+If `Caching Results` is implemented on you project, then you can set up default `cache` in milliseconds for GET response data.
+
+Cache can be reseted by using `cache=0` query parameter in your GET requests.

@@ -2,7 +2,7 @@
 
 - [Home](https://github.com/nestjsx/crud/wiki)
 - [Controllers](https://github.com/nestjsx/crud/wiki/Controllers)
-  - [Install](https://github.com/nestjsx/crud/wiki/Crud#install)
-  - [Getting started](https://github.com/nestjsx/crud/wiki/Crud#getting-started)
-  - [API endpoints](https://github.com/nestjsx/crud/wiki/Crud#api-endpoints)
-  - [Options](https://github.com/nestjsx/crud/wiki/Crud#options)
+  - [Install](https://github.com/nestjsx/crud/wiki/Controllers#install)
+  - [Getting started](https://github.com/nestjsx/crud/wiki/Controllers#getting-started)
+  - [API endpoints](https://github.com/nestjsx/crud/wiki/Controllers#api-endpoints)
+  - [Options](https://github.com/nestjsx/crud/wiki/Controllers#options)
