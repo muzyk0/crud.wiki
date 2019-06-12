@@ -15,6 +15,9 @@
   - [query](#query)
 - [Request validation](#request-validation)
 - [IntelliSense](#intellisense)
+- [Routes override](#routes-override)
+- [Adding routes](#adding-routes)
+- [Additional decorators](#additional-decorators)
 
 ## Install
 
@@ -244,6 +247,8 @@ If you have a controller path with that looks kinda similar to this `/companies/
 ```typescript
 {
   routes?: {
+    exclude?: BaseRouteName[],
+    only?: BaseRouteName[],
     getManyBase?: {
       interceptors?: [],
       decorators?: [],
@@ -282,6 +287,8 @@ It's a set of options for each of the generated routes.
 `decorators` - an array of your custom decorators  
 `allowParamsOverride` - whether or not to allow body data be overriten by the URL params on PATH request. Default: `false`  
 `returnDeleted` - whether or not an entity object should be returned in the response body on DELETE request. Default: `false`
+
+Also you can specify what routes should be excluded or what routes whould be used only by providing routes names to the `exclude` or `only` accordingly.
 
 ### query
 
@@ -532,6 +539,181 @@ export class HeroesCrud implements CrudController<Hero> {
 
   get base(): CrudController<Hero> {
     return this;
+  }
+}
+```
+
+## Routes override
+
+Here is the list of composed base routes methods by `@Crud()` decorator:
+
+```typescript
+{
+  getManyBase(
+    @ParsedRequest() req: CrudRequest,
+  ): Promise<GetManyDefaultResponse<T> | T[]>;
+
+  getOneBase(
+    @ParsedRequest() req: CrudRequest,
+  ): Promise<T>;
+
+  createOneBase(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: T,
+  ): Promise<T>;
+
+  createManyBase(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: CreateManyDto<T>,
+  ): Promise<T>;
+
+  updateOneBase(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: T,
+  ): Promise<T>;
+
+  deleteOneBase(
+    @ParsedRequest() req: CrudRequest,
+  ): Promise<void | T>;
+}
+```
+
+Since all composed methods have `Base` ending in their names, overriding those endpoints could be done in two ways:
+
+1. Attach `@Override()` decorator without any argument to the newly created method wich name doesn't contain `Base` ending. So if you want to override `getManyBase`, you need to create `getMany` method.
+
+2. Attach `@Override('getManyBase')` decorator with passed base method name as an argument if you want to override base method with a function that has a custom name.
+
+Example:
+
+```typescript
+...
+import {
+  Crud,
+  CrudController,
+  Override,
+  CrudRequest,
+  ParsedRequest,
+  ParsedBody
+  CreateManyDto,
+} from '@nestjsx/crud';
+
+@Crud({
+  model: {
+    type: Hero,
+  }
+})
+@Controller('heroes')
+export class HeroesCrud implements CrudController<Hero> {
+  constructor(public service: HeroesService) {}
+
+  get base(): CrudController<Hero> {
+    return this;
+  }
+
+  @Override()
+  getMany(
+    @ParsedRequest() req: CrudRequest,
+  ) {
+    return this.base.getManyBase(req);
+  }
+
+  @Override('getOneBase')
+  getOneAndDoStuff(
+    @ParsedRequest() req: CrudRequest,
+  ) {
+    return this.base.getOneBase(req);
+  }
+
+  @Override()
+  createOne(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: Hero,
+  ) {
+    return this.base.createOneBase(req, dto);
+  }
+
+  @Override()
+  createMany(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: CreateManyDto<Hero>
+  ) {
+    return this.base.createManyBase(req, dto, body);
+  }
+
+  @Override('updateOneBase')
+  coolFunction(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: Hero,
+  ) {
+    return this.base.updateOneBase(req, dto);
+  }
+
+  @Override()
+  async deleteOne(
+    @ParsedRequest() req: CrudRequest,
+  ) {
+    return this.base.deleteOneBase(req);
+  }
+}
+```
+
+**_Notice:_** new custom route decorators were created to simplify process: `@ParsedRequest()` and `@ParsedBody()`. But you still can add your param decorators to any of the methods, e.g. `@Param()`, `@Session()`, etc. Or any of your own cutom route decorators.
+
+## Adding routes
+
+Sometimes you might need to add a new route and to use `@ParsedRequest()` in it. You need attach `CrudRequestInterceptor` in order to do that:
+
+```typescript
+...
+import { UseInterceptors } from '@nestjs/common';
+import {
+  ParsedRequest,
+  CrudRequest,
+  CrudRequestInterceptor,
+} from '@nestjsx/crud';
+...
+
+@UseInterceptors(CrudRequestInterceptor)
+@Get('/export/list.xlsx')
+async exportSome(@ParsedRequest() req: CrudRequest) {
+  // some awesome feature handling
+}
+```
+
+## Additional decorators
+
+There are two additional decorators that come out of the box: `@Feature()` and `@Action()`. You can use them with your [ACL](https://en.wikipedia.org/wiki/Access_control_list) implementation. `@Action()` will be applyed automaticaly on controller compoesd base methods. There is `CrudActions` enum that you can import and use:
+
+```typescript
+enum CrudActions {
+  ReadAll = 'Read-All',
+  ReadOne = 'Read-One',
+  CreateOne = 'Create-One',
+  CreateMany = 'Create-Many',
+  UpdateOne = 'Update-One',
+  DeleteOne = 'Delete-One',
+}
+```
+
+`ACLGuard` dummy example with helper functions `getFeature` and `getAction`:
+
+```typescript
+import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import { getFeature, getAction } from '@nestjsx/crud';
+
+@Injectable()
+export class ACLGuard implements CanActivate {
+  canActivate(ctx: ExecutionContext): boolean {
+    const handler = ctx.getHandler();
+    const controller = ctx.getClass();
+
+    const feature = getFeature(controller);
+    const action = getAction(handler);
+
+    console.log(`${feature}-${action}`); // e.g. 'Heroes-Read-All'
+
+    return true;
   }
 }
 ```
