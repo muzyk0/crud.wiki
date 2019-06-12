@@ -6,7 +6,7 @@ npm i @nestjsx/crud-typeorm @nestjs/typeorm typeorm
 
 ## Usage
 
-Assume we have some TypeORM **enitity**:
+Assume you have some TypeORM **enitity**:
 
 ```typescript
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';

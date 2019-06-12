@@ -13,6 +13,7 @@
   - [params](#params)
   - [routes](#routes)
   - [query](#query)
+- [Global options](#global-options)
 - [Request validation](#request-validation)
 - [IntelliSense](#intellisense)
 - [Routes override](#routes-override)
@@ -463,6 +464,8 @@ _Optional_
 If `Caching Results` is implemented on you project, then you can set up default `cache` in milliseconds for GET response data.
 
 Cache can be reseted by using `cache=0` query parameter in your GET requests.
+
+## Global options
 
 ## Request validation
 
