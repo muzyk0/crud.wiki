@@ -467,6 +467,63 @@ Cache can be reseted by using `cache=0` query parameter in your GET requests.
 
 ## Global options
 
+In order to reduce some repetition in your `CrudOptions` in every controller you can specify some options globally:
+
+```typescript
+{
+  queryParser?: RequestQueryBuilderOptions;
+  routes?: RoutesOptions;
+  params?: ParamsOptions;
+  query?: {
+    limit?: number;
+    maxLimit?: number;
+    cache?: number | false;
+  };
+}
+```
+
+`queryParser` are options for `RequestQueryParser` that is being used in `CrudRequestInterceptor` to parse/validate query and path params. Frontend has similar [customization](https://github.com/nestjsx/crud/wiki/Requests#customize) ability.
+
+`routes` are the same as [here](#routes).
+
+`params` are the same as [here](#params).
+
+`query` are similar to options described [here](#query) except the fact that `limit`, `maxLimit` and `cache` can be applied only.
+
+So in order to apply global options you need load them in your **main.ts (index.ts) file BEFORE you import `AppModule` class**. That's because TypeScript decorators are executed when we declare our class but not when we create new class instance. So in your `main.ts`:
+
+```typescript
+import { CrudConfigService } from '@nestjsx/crud';
+
+CrudConfigService.load({
+  query: {
+    limit: 25,
+    cache: 2000,
+  },
+  params: {
+    id: {
+      field: 'id',
+      type: 'uuid',
+      primary: true,
+    },
+  },
+  routes: {
+    updateOneBase: {
+      allowParamsOverride: true,
+    },
+    deleteOneBase: {
+      returnDeleted: true,
+    },
+  },
+});
+
+import { AppModule } from './app.module';
+
+...
+```
+
+**_Notice:_** all those options can be overridden in each `CrudController`. 
+
 ## Request validation
 
 Query params and path params validation is performed by an interceptor. It parses query and path parameters and then validates them.
