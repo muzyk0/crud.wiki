@@ -26,14 +26,5 @@
 ### Requests
 
 - [Description](https://github.com/nestjsx/crud/wiki/Requests#description)
-- [select](https://github.com/nestjsx/crud/wiki/Requests#select)
-- [filter](https://github.com/nestjsx/crud/wiki/Requests#filter)
-- [filter conditions](https://github.com/nestjsx/crud/wiki/Requests#filter-conditions)
-- [or](https://github.com/nestjsx/crud/wiki/Requests#or)
-- [sort](https://github.com/nestjsx/crud/wiki/Requests#sort)
-- [join](https://github.com/nestjsx/crud/wiki/Requests#join)
-- [limit](https://github.com/nestjsx/crud/wiki/Requests#limit)
-- [offset](https://github.com/nestjsx/crud/wiki/Requests#offset)
-- [page](https://github.com/nestjsx/crud/wiki/Requests#page)
-- [cache](https://github.com/nestjsx/crud/wiki/Requests#cache)
-
+- [Query params](https://github.com/nestjsx/crud/wiki/Requests#query-params)
+- [Frontend usage](https://github.com/nestjsx/crud/wiki/Requests#frontend-usage)

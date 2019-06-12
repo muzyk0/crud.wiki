@@ -641,7 +641,7 @@ export class HeroesCrud implements CrudController<Hero> {
     @ParsedRequest() req: CrudRequest,
     @ParsedBody() dto: CreateManyDto<Hero>
   ) {
-    return this.base.createManyBase(req, dto, body);
+    return this.base.createManyBase(req, dto);
   }
 
   @Override('updateOneBase')

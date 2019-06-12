@@ -2,6 +2,25 @@
 
 **Nestjsx/crud** provides a full range of path and query parameters parsing/validation to help you build rich RESTful APIs. [**@nestjsx/crud-request**](https://www.npmjs.com/package/@nestjsx/crud-request) is responsible for that.
 
+## Table of Contents
+
+- [Query params](#query-params)
+  - [select](#select)
+  - [filter](#filter)
+  - [filter conditions](#filter-conditions)
+  - [or](#or)
+  - [sort](#sort)
+  - [join](#join)
+  - [limit](#limit)
+  - [offset](#offset)
+  - [page](#page)
+  - [cache](#cache)
+- [Frontend usage](#frontend-usage)
+  - [Customize](#customize)
+  - [Usage](#usage)
+
+## Query params
+
 By default, we support these param names:
 
 `fields`, `select` - get selected fields in GET result
@@ -26,7 +45,7 @@ By default, we support these param names:
 
 Here is the description of each of those using default params names:
 
-## select
+### select
 
 Selects fields that should be returned in the reponse body.
 
@@ -38,7 +57,7 @@ _Example:_
 
 > ?fields=**email**,**name**
 
-## filter
+### filter
 
 Adds fields request condition (multiple conditions) to your request.
 
@@ -78,7 +97,7 @@ _Examples:_
 - **`notnull`** (`IS NOT NULL`, not NULL, **_doesn't accept value_**)
 - **`between`** (`BETWEEN`, between, **_accepts two values_**)
 
-## or
+### or
 
 Adds `OR` conditions to the request.
 
@@ -109,7 +128,7 @@ _Rules and examples:_
 
 > ?filter=**type**||**eq**||**hero**&filter=**status**||**eq**||**alive**&or=**type**||**eq**||**villain**&or=**status**||**eq**||**dead**
 
-## sort
+### sort
 
 Adds sort by field (by multiple fields) and order to query result.
 
@@ -123,9 +142,9 @@ _Examples:_
 
 > ?sort=**name**,**ASC**&sort=**id**,**DESC**
 
-## join
+### join
 
-Receive joined relational objects in GET result (with all or selected fields). You can join as many relations as allowed in your [CrudOptions](https://github.com/nestjsx/crud/wiki/Controllers#options).
+Receive joined relational objects in GET result (with all or selected fields). You can join as many relations as allowed in your [CrudOptions](https://github.com/nestjsx/crud/wiki/Controllers#join).
 
 _Syntax:_
 
@@ -147,7 +166,7 @@ _Examples:_
 
 **_Notice:_** primary field/column always persists in relational objects. To use nested relations, the parent level **MUST** be set before the child level like example above.
 
-## limit
+### limit
 
 Receive `N` amount of entities.
 
@@ -159,7 +178,7 @@ _Example:_
 
 > ?limit=**10**
 
-## offset
+### offset
 
 Limit the amount of received resources
 
@@ -171,7 +190,7 @@ _Example:_
 
 > ?offset=**10**
 
-## page
+### page
 
 Receive a portion of limited amount of resources.
 
@@ -183,10 +202,59 @@ _Example:_
 
 > ?page=**2**
 
-## cache
+### cache
 
 Reset cache (if was enabled) and receive resources directly from the DB.
 
 _Usage:_
 
 > ?cache=0
+
+## Frontend usage
+
+[**@nestjsx/crud-request**](https://www.npmjs.com/package/@nestjsx/crud-request) is a framework agnostic package that has been designed for both backend and frontend usage. It's also used by [**@nestjsx/crud**](https://www.npmjs.com/package/@nestjsx/crud) package in `CrudRequestInterceptor`.
+
+It has `RequestQueryBuilder` class that helps building a query string and customizing your query params names and delimiters.
+
+### Customize
+
+It has a static method `setOptions` that alows you to set different params names (defaults are shown):
+
+```typescript
+import { RequestQueryBuilder } from '@nestjsx/crud-request';
+
+RequestQueryBuilder.setOptions({
+  delim: '||',
+  delimStr: ',',
+  paramNamesMap: {
+    fields: ['fields', 'select'],
+    filter: ['filter[]', 'filter'],
+    or: ['or[]', 'or'],
+    join: ['join[]', 'join'],
+    sort: ['sort[]', 'sort'],
+    limit: ['per_page', 'limit'],
+    offset: ['offset'],
+    page: ['page'],
+    cache: ['cache'],
+  },
+});
+```
+
+### Usage
+
+```typescript
+import { RequestQueryBuilder, CondOperator } from '@nestjsx/crud-request';
+
+const queryString = RequestQueryBuilder
+  .create()
+  .select(['foo', 'bar'])
+  .setFilter({ field: 'foo', operator: CondOperator.NOT_NULL })
+  .setOr({ field: 'bar', operator: CondOperator.NOT_EQUALS, value: 'test' })
+  .setJoin({ field: 'company' })
+  .setJoin({ field: 'profile', select: ['name', 'email'] })
+  .sortBy({ field: 'bar', order: 'DECS' })
+  .setLimit(20)
+  .setPage(3)
+  .resetCache()
+  .query();
+```
