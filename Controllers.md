@@ -7,6 +7,7 @@
 - [Install](#install)
 - [Getting started](#getting-started)
 - [API endpoints](#api-endpoints)
+- [Swagger](swagger)
 - [Options](#options)
   - [model](#model)
   - [validation](#validation)
@@ -165,6 +166,10 @@ _Status codes:_ 200 | 400 | 404
 _Request Params:_ `:id` - some resource field (slug)  
 _Result:_: empty | resource object | error object  
 _Status codes:_ 200 | 404
+
+## Swagger
+
+[Swagger](https://docs.nestjs.com/recipes/swagger) support is present out of the box.
 
 ## Options
 

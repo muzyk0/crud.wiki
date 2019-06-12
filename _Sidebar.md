@@ -11,6 +11,7 @@
 - [Install](https://github.com/nestjsx/crud/wiki/Controllers#install)
 - [Getting started](https://github.com/nestjsx/crud/wiki/Controllers#getting-started)
 - [API endpoints](https://github.com/nestjsx/crud/wiki/Controllers#api-endpoints)
+- [Swagger](https://github.com/nestjsx/crud/wiki/Controllers#swagger)
 - [Options](https://github.com/nestjsx/crud/wiki/Controllers#options)
 - [Global options](https://github.com/nestjsx/crud/wiki/Controllers#global-options)
 - [Request validation](https://github.com/nestjsx/crud/wiki/Controllers#request-validation)
