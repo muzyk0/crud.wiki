@@ -286,6 +286,11 @@ If you have a controller path with that looks kinda similar to this `/companies/
       decorators?: [],
       allowParamsOverride?: boolean,
     },
+    replaceOneBase: {
+      interceptors?: [],
+      decorators?: [],
+      allowParamsOverride?: boolean,
+    },
     deleteOneBase?: {
       interceptors?: [],
       decorators?: [],
@@ -647,6 +652,11 @@ Here is the list of composed base routes methods by `@Crud()` decorator:
     @ParsedBody() dto: T,
   ): Promise<T>;
 
+  replaceOneBase(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: T,
+  ): Promise<T>;
+
   deleteOneBase(
     @ParsedRequest() req: CrudRequest,
   ): Promise<void | T>;
@@ -724,6 +734,14 @@ export class HeroesCrud implements CrudController<Hero> {
     return this.base.updateOneBase(req, dto);
   }
 
+  @Override('replaceOneBase')
+  awesomePUT(
+    @ParsedRequest() req: CrudRequest,
+    @ParsedBody() dto: Hero,
+  ) {
+    return this.base.replaceOneBase(req, dto);
+  }
+
   @Override()
   async deleteOne(
     @ParsedRequest() req: CrudRequest,
@@ -767,6 +785,7 @@ enum CrudActions {
   CreateOne = 'Create-One',
   CreateMany = 'Create-Many',
   UpdateOne = 'Update-One',
+  ReplaceOne = 'Replace-One',
   DeleteOne = 'Delete-One',
 }
 ```
