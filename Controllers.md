@@ -158,6 +158,16 @@ _Request Body:_ resource object (or partial) | resource object with nested (rela
 _Result:_: updated partial resource object | error object  
 _Status codes:_ 200 | 400 | 404
 
+### Replace one resource
+
+> `PUT /heroes/:id`  
+> `PUT /heroes/:heroId/perks/:id`
+
+_Request Params:_ `:id` - some resource field (slug)  
+_Request Body:_ resource object | resource object with nested (relational) resources (or partial)  
+_Result:_: replaced resource object | error object  
+_Status codes:_ 200 | 400
+
 ### Delete one resource
 
 > `DELETE /heroes/:id`  

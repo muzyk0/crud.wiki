@@ -25,13 +25,13 @@ By default, we support these param names:
 
 `fields`, `select` - get selected fields in GET result
 
-`filter[]`, `filter` - filter GET result by `AND` type of condition
+`filter` - filter GET result by `AND` type of condition
 
-`or[]`, `or` - filter GET result by `OR` type of condition
+`or` - filter GET result by `OR` type of condition
 
-`join[]`, `join` - receive joined relational resources in GET result (with all or selected fields)
+`join` - receive joined relational resources in GET result (with all or selected fields)
 
-`sort[]`, `sort` - sort GET result by some `field` in `ASC | DESC` order
+`sort` - sort GET result by some `field` in `ASC | DESC` order
 
 `per_page`, `limit` - limit the amount of received resources
 
@@ -242,6 +242,8 @@ RequestQueryBuilder.setOptions({
 
 ### Usage
 
+You can compose a query string in a chaining methods manner:
+
 ```typescript
 import { RequestQueryBuilder, CondOperator } from '@nestjsx/crud-request';
 
@@ -256,5 +258,27 @@ const queryString = RequestQueryBuilder
   .setLimit(20)
   .setPage(3)
   .resetCache()
+  .query();
+```
+
+Or, you can path all params to the `create` method:
+
+```typescript
+const queryString = RequestQueryBuilder
+  .create({
+    fields: ['name', 'email'],
+    filter: [
+      { field: 'updatedAt', operator: CondOperator.NOT_NULL }
+    ],
+    join: [
+      { field: 'company' }
+    ],
+    sort: [
+      { field: 'id', order: 'DESC' }
+    ],
+    page: 1,
+    limit: 25,
+    resetCache: true,
+  })
   .query();
 ```
