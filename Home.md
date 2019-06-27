@@ -15,6 +15,7 @@ The project follows monorepository structural practice and contains several pack
 ```shell
 docker-compose up -d
 yarn bootstrap
+yarn build
 yarn test
 ```
 
