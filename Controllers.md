@@ -14,8 +14,12 @@
   - [params](#params)
   - [routes](#routes)
   - [query](#query)
+  - [dto](#dto)
+  - [serialize](#serialize)
 - [Global options](#global-options)
+- [Request authentication](#request-authentication)
 - [Request validation](#request-validation)
+- [Response serialization](#response-serialization)
 - [IntelliSense](#intellisense)
 - [Routes override](#routes-override)
 - [Adding routes](#adding-routes)
@@ -34,7 +38,7 @@ Let's take a look at the example of using `@nestjsx/crud` with TypeORM.
 Assume we have some TypeORM **enitity**:
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
 @Entity()
 export class Company {
@@ -47,11 +51,11 @@ export class Company {
 Then we need to create a **service**:
 
 ```typescript
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { TypeOrmCrudService } from '@nestjsx/crud-typeorm';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { TypeOrmCrudService } from "@nestjsx/crud-typeorm";
 
-import { Company } from './company.entity';
+import { Company } from "./company.entity";
 
 @Injectable()
 export class CompaniesService extends TypeOrmCrudService<Company> {
@@ -64,18 +68,18 @@ export class CompaniesService extends TypeOrmCrudService<Company> {
 We've done with the service so let's create a **controller**:
 
 ```typescript
-import { Controller } from '@nestjs/common';
-import { Crud, CrudController } from '@nestjsx/crud';
+import { Controller } from "@nestjs/common";
+import { Crud, CrudController } from "@nestjsx/crud";
 
-import { Company } from './company.entity';
-import { CompaniesService } from './companies.service';
+import { Company } from "./company.entity";
+import { CompaniesService } from "./companies.service";
 
 @Crud({
   model: {
-    type: Company,
-  },
+    type: Company
+  }
 })
-@Controller('companies')
+@Controller("companies")
 export class CompaniesController implements CrudController<Company> {
   constructor(public service: CompaniesService) {}
 }
@@ -84,18 +88,18 @@ export class CompaniesController implements CrudController<Company> {
 All we have to do next is to connect our service and controller in the `CompaniesModule` as we usually do:
 
 ```typescript
-import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { Company } from './company.entity';
-import { CompaniesService } from './companies.service';
-import { CompaniesController } from './companies.controller';
+import { Company } from "./company.entity";
+import { CompaniesService } from "./companies.service";
+import { CompaniesController } from "./companies.controller";
 
 @Module({
   imports: [TypeOrmModule.forFeature([Company])],
   providers: [CompaniesService],
   exports: [CompaniesService],
-  controllers: [CompaniesController],
+  controllers: [CompaniesController]
 })
 export class CompaniesModule {}
 ```
@@ -188,11 +192,12 @@ _Status codes:_ 200 | 404
 ### model
 
 ```typescript
-{
+@Crud({
   model: {
     type: Entity|Model|DTO
   },
-}
+  ...
+})
 ```
 
 _Required_
@@ -202,9 +207,11 @@ _Required_
 ### validation
 
 ```typescript
-{
+@Crud({
+  ...
   validation?: ValidationPipeOptions | false;
-}
+  ...
+})
 ```
 
 _Optional_
@@ -214,15 +221,19 @@ Accepts `ValidationPipe` options or `false` if you want to use your own validati
 ### params
 
 ```typescript
-{
+@Crud({
+  ...
   params?: {
     [key: string]: {
       field: string;
       type: 'number' | 'string' | 'uuid';
       primary?: boolean;
+      disabled?: boolean;
     },
   },
-}
+  ...
+})
+
 ```
 
 _Optional_
@@ -233,7 +244,8 @@ If you have, for instance, a resorce field called `slug`
 or whatever, it's a UUID and you need it to be a primary slug by which your resource should be fetched, you can set up this params options:
 
 ```typescript
-{
+@Crud({
+  ...
   params: {
     slug: {
       field: 'slug',
@@ -241,13 +253,16 @@ or whatever, it's a UUID and you need it to be a primary slug by which your reso
       primary: true,
     },
   },
-}
+  ...
+})
+
 ```
 
 If you have a controller path with that looks kinda similar to this `/companies/:companyId/users` you need to add this param option:
 
 ```typescript
-{
+@Crud({
+  ...
   params: {
     ...
     companyId: {
@@ -255,13 +270,54 @@ If you have a controller path with that looks kinda similar to this `/companies/
       type: 'number'
     },
   },
+  ...
+})
+```
+
+Also, you can disable `id` param if you want to have only few routs without any path params. It's very useful, for creating something like `GET /me` endpoints.
+
+```typescript
+@Crud({
+  model: {
+    type: User
+  },
+  routes: {
+    only: ["getOneBase", "updateOneBase"]
+  },
+  params: {
+    id: {
+      primary: true,
+      disabled: true
+    }
+  },
+  query: {
+    join: {
+      company: {
+        eager: true
+      },
+      profile: {
+        eager: true
+      }
+    }
+  }
+})
+@CrudAuth({
+  property: "user",
+  filter: (user: User) => ({
+    id: user.id
+  })
+})
+@Controller("me")
+export class MeController {
+  constructor(public service: UsersService) {}
 }
 ```
 
 ### routes
 
 ```typescript
-{
+@Crud({
+  ...
   routes?: {
     exclude?: BaseRouteName[],
     only?: BaseRouteName[],
@@ -276,6 +332,7 @@ If you have a controller path with that looks kinda similar to this `/companies/
     createOneBase?: {
       interceptors?: [],
       decorators?: [],
+      returnShallow?: boolean;
     },
     createManyBase?: {
       interceptors?: [],
@@ -285,48 +342,55 @@ If you have a controller path with that looks kinda similar to this `/companies/
       interceptors?: [],
       decorators?: [],
       allowParamsOverride?: boolean,
+      returnShallow?: boolean;
     },
     replaceOneBase: {
       interceptors?: [],
       decorators?: [],
       allowParamsOverride?: boolean,
+      returnShallow?: boolean;
     },
     deleteOneBase?: {
       interceptors?: [],
       decorators?: [],
       returnDeleted?: boolean,
     },
-  }
-}
+  },
+  ...
+})
 ```
 
 _Optional_
 
-It's a set of options for each of the generated routes. 
+It's a set of options for each of the generated routes.
 
 `interceptors` - an array of your custom interceptors  
 `decorators` - an array of your custom decorators  
 `allowParamsOverride` - whether or not to allow body data be overriten by the URL params on PATH request. Default: `false`  
 `returnDeleted` - whether or not an entity object should be returned in the response body on DELETE request. Default: `false`
+`returnShallow` - whether or not to return a shallow entity
 
 Also you can specify what routes should be excluded or what routes whould be used only by providing routes names to the `exclude` or `only` accordingly.
 
 ### query
 
 ```typescript
-{
+@Crud({
+  ...
   query?: {
     allow?: string[];
     exclude?: string[];
     persist?: string[];
-    filter?: QueryFilter[];
+    filter?: QueryFilterOption;
     join?: JoinOptions;
     sort?: QuerySort[];
     limit?: number;
     maxLimit?: number;
     cache?: number | false;
-  }
-}
+    alwaysPaginate?: boolean;
+  },
+  ...
+})
 ```
 
 _Optional_
@@ -337,7 +401,7 @@ It's a set of query options fro GET request.
 
 ```typescript
 {
-  allow: ['name', 'email'];
+  allow: ["name", "email"];
 }
 ```
 
@@ -349,7 +413,7 @@ An Array of fields that are allowed to be received in GET requests. If empty or 
 
 ```typescript
 {
-  exclude: ['accessToken'];
+  exclude: ["accessToken"];
 }
 ```
 
@@ -361,7 +425,7 @@ An Array of fields that will be excluded from the GET response (and not queried 
 
 ```typescript
 {
-  persist: ['createdAt'];
+  persist: ["createdAt"];
 }
 ```
 
@@ -371,23 +435,81 @@ An Array of fields that will be always persisted in GET response.
 
 #### filter
 
+_Optional_
+
+This option can be used in two scenarios:
+
+1. If you want to add some conditions to the request:
+
+```typescript
+{
+  filter: {
+    isActive: {
+      $ne: false;
+    }
+  }
+}
+```
+
+...which is the same as:
+
 ```typescript
 {
   filter: [
     {
-      field: 'isActive',
-      operator: 'ne',
-      value: false,
-    },
+      field: "isActive",
+      operator: "$ne",
+      value: false
+    }
   ];
 }
 ```
 
-_Optional_
+2. If you want to transform your query search conditions or event return a completely new one (i.e. persist only one set of conditions and ignore search coming from the request):
 
-An Array of `filter` objects that will be merged (combined) with query `filter` if those are passed in GET request. If not - `filter` will be added to the DB query as a stand-alone condition.
+- Totally ignore any query search conditions:
 
-If multiple items are added, they will be interpreted as `AND` type of conditions.
+```typescript
+{
+  filter: () => {};
+}
+```
+
+- Totally ignore any query search conditions and persist some conditions:
+
+```typescript
+{
+  filter: () => ({
+    isActive: {
+      $ne: false;
+    }
+  });
+}
+```
+
+- Transform query search conditions:
+
+```typescript
+import { SCondition } from '@nestjsx/crud-request'
+
+...
+
+{
+  filter: (search: SCondition, getMany: boolean) => {
+    return getMany ? search : {
+      $and: [
+        ...search.$and,
+        { isActive: true },
+      ],
+    }
+  };
+}
+```
+
+**_Notice:_** First function parameter here, `search`, will always be either `{ $and: [...] }` or `{ $or: [...] }`. It depends on if you're using [`@CrudAuth()`](#request-authentication) decorator:
+
+- if you are not using it, or if you do and it has `filter` function then `search` will contain `$and` type of conditions.
+- if you are using it and it has `or` function then `search` will contain `$or` type of conditions.
 
 #### join
 
@@ -397,6 +519,7 @@ If multiple items are added, they will be interpreted as `AND` type of condition
     profile: {
       persist: ['name'],
       eager: true,
+      require: true,
     },
     tasks: {
       allow: ['content'],
@@ -410,6 +533,7 @@ If multiple items are added, they will be interpreted as `AND` type of condition
     },
     'users.projects.tasks': {
       exclude: ['description'],
+      alias: 'projectTasks',
     },
   }
 }
@@ -427,6 +551,8 @@ Each relation option can have (all below are optional):
 `exclude` - an Array of fields that will be excluded from the GET response (and not queried from the DB).  
 `persist` - an Array of fields that will be always persisted in GET response.  
 `eager` - type `boolean` - whether or not current relation should persist in every GET response.
+`require` - should a relation be required or not. For RMDBS means use either `INNER` or `LEFT` join. Default: `false`.  
+`alias` - set alias for a relation.
 
 #### sort
 
@@ -434,9 +560,9 @@ Each relation option can have (all below are optional):
 {
   sort: [
     {
-      field: 'id',
-      order: 'DESC',
-    },
+      field: "id",
+      order: "DESC"
+    }
   ];
 }
 ```
@@ -485,6 +611,60 @@ If `Caching Results` is implemented on you project, then you can set up default 
 
 Cache can be reseted by using `cache=0` query parameter in your GET requests.
 
+#### alwaysPaginate
+
+```typescript
+{
+  alwaysPaginate: true,
+}
+```
+
+_Optional_
+
+Either or not always return an object with paginated data. Can be defined [globally](#global-options) as well.
+
+### dto
+
+```typescript
+@Crud({
+  ...
+  dto?: {
+    create?: Type<any>,
+    update?: Type<any>,
+    replace?: Type<any>
+  },
+  ...
+})
+```
+
+_Optional_
+
+Request body validation DTO classes. If no DTO is provided to any of the option, then a [`CrudOptions.model.type`](#model) will be used as described in the [Request validation](#request-validation) section.
+
+### serialize
+
+```typescript
+@Crud({
+  ...
+  serialize?: {
+    getMany?: Type<any> | false;
+    get?: Type<any> | false;
+    create?: Type<any> | false;
+    createMany?: Type<any> | false;
+    update?: Type<any> | false;
+    replace?: Type<any> | false;
+    delete?: Type<any> | false;
+  }
+  ...
+})
+```
+
+_Optional_
+
+Response serialization DTO classes. Each option also accepts `false` in order to not perform serialization for particular route.
+
+Please see [Response serialization](#response-serialization) section for more details.
+
 ## Global options
 
 In order to reduce some repetition in your `CrudOptions` in every controller you can specify some options globally:
@@ -494,10 +674,14 @@ In order to reduce some repetition in your `CrudOptions` in every controller you
   queryParser?: RequestQueryBuilderOptions;
   routes?: RoutesOptions;
   params?: ParamsOptions;
+  auth?: {
+    property?: string;
+  };
   query?: {
     limit?: number;
     maxLimit?: number;
     cache?: number | false;
+    alwaysPaginate?: boolean;
   };
 }
 ```
@@ -508,7 +692,7 @@ In order to reduce some repetition in your `CrudOptions` in every controller you
 
 `params` are the same as [here](#params).
 
-`query` are similar to options described [here](#query) except the fact that `limit`, `maxLimit` and `cache` can be applied only.
+`query` are similar to options described [here](#query) except the fact that `limit`, `maxLimit`, `cache`, `alwaysPaginate` can be applied only.
 
 So in order to apply global options you need load them in your **main.ts (index.ts) file BEFORE you import `AppModule` class**. That's because TypeScript decorators are executed when we declare our class but not when we create new class instance. So in your `main.ts`:
 
@@ -542,69 +726,130 @@ import { AppModule } from './app.module';
 ...
 ```
 
-**_Notice:_** all those options can be overridden in each `CrudController`. 
+**_Notice:_** all those options can be overridden in each `CrudController`.
+
+## Request authentication
+
+In order to perform data filtering for authenticated requests, we provide `@CrudAuth()` decorator. It accepts these options:
+
+```typescript
+{
+  property?: string;
+  filter?: (req: any) => SCondition | void;
+  or?: (req: any) => SCondition | void;
+  persist?: (req: any) => ObjectLiteral;
+}
+```
+
+`property` - property on the `Request` object where user's data stored after successful authentication. Can be set [globally](#global-options) as well.
+
+`filter` - a function that should return [search](https://github.com/nestjsx/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$and` condition.
+
+`or` - a function that should return [search](https://github.com/nestjsx/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$or` condition. If it's used then `filter` function will be ignored.
+
+`persist` - a function that can return an object that will be added to the DTO on `create`, `update`, `replace` actions. Useful in case if you need to prevent changing some sensitive entity properties even if it's allowed in DTO validation.
+
+```typescript
+@Crud({...})
+@CrudAuth({
+  property: 'user',
+  filter: (user: User) => ({
+    id: user.id,
+    isActive: true,
+  })
+})
+```
 
 ## Request validation
 
 Query params and path params validation is performed by an interceptor. It parses query and path parameters and then validates them.
 
-Body request validation is done by `ValidationPipe`. It uses `model.type` from `CrudOptions` as a DTO that describes validation rules. We distinguish body validation on `create` and `update` methods. This was achieved by using [validation groups](https://github.com/typestack/class-validator#validation-groups).
+Body request validation is done by NestJs `ValidationPipe`.
+
+You can provide either `create`, `update`, `replace` DTO in the [`CrudOptions.dto`](#dto) options or use the following approach.
+
+You can use [`CrudOptions.model.type`](#model) as a DTO that describes validation rules. We distinguish body validation on `create` and `update` methods. This was achieved by using [validation groups](https://github.com/typestack/class-validator#validation-groups).
 
 Let's take a look at this example:
 
 ```typescript
-import { Entity, Column, OneToMany } from 'typeorm';
-import { IsOptional, IsString, MaxLength, IsNotEmpty } from 'class-validator';
-import { Type } from 'class-transformer';
-import { CrudValidationGroups } from '@nestjsx/crud';
+import { Entity, Column, OneToMany } from "typeorm";
+import { IsOptional, IsString, MaxLength, IsNotEmpty } from "class-validator";
+import { Type } from "class-transformer";
+import { CrudValidationGroups } from "@nestjsx/crud";
 
-import { BaseEntity } from '../base-entity';
-import { User } from '../users/user.entity';
-import { Project } from '../projects/project.entity';
+import { BaseEntity } from "../base-entity";
+import { User } from "../users/user.entity";
+import { Project } from "../projects/project.entity";
 
 const { CREATE, UPDATE } = CrudValidationGroups;
 
-@Entity('companies')
+@Entity("companies")
 export class Company extends BaseEntity {
   @IsOptional({ groups: [UPDATE] })
   @IsNotEmpty({ groups: [CREATE] })
   @IsString({ always: true })
   @MaxLength(100, { always: true })
-  @Column({ type: 'varchar', length: 100, nullable: false })
+  @Column({ type: "varchar", length: 100, nullable: false })
   name: string;
 
   @IsOptional({ groups: [UPDATE] })
   @IsNotEmpty({ groups: [CREATE] })
   @IsString({ groups: [CREATE, UPDATE] })
   @MaxLength(100, { groups: [CREATE, UPDATE] })
-  @Column({ type: 'varchar', length: 100, nullable: false, unique: true })
+  @Column({ type: "varchar", length: 100, nullable: false, unique: true })
   domain: string;
 
   @IsOptional({ always: true })
   @IsString({ always: true })
-  @Column({ type: 'text', nullable: true, default: null })
+  @Column({ type: "text", nullable: true, default: null })
   description: string;
 
   /**
    * Relations
    */
 
-  @OneToMany((type) => User, (u) => u.company)
-  @Type((t) => User)
+  @OneToMany(
+    type => User,
+    u => u.company
+  )
+  @Type(t => User)
   users: User[];
 
-  @OneToMany((type) => Project, (p) => p.company)
+  @OneToMany(
+    type => Project,
+    p => p.company
+  )
   projects: Project[];
 }
 ```
 
 You can import `CrudValidationGroups` enum and set up validation rules for each field on firing of `POST`, `PATCH` requests or both of them.
 
+## Response serialization
+
+Serialization is performed using `class-transformer` package and is already included and turned ON in each route.
+
+So in your entity you can use some useful decorators:
+
+```typescript
+import { Exclude } from "class-transformer";
+
+export class User {
+  email: string;
+
+  @Exclude()
+  password: string;
+}
+```
+
+But there might be situations when you might need to use different serialization in different routes. In that case you can use [`CrudOptions.serialize`](#serialize) options.
+
 ## IntelliSense
 
 Please, keep in mind that we compose crud controllers by the logic inside our `@Crud()` class decorator. And there are some unpleasant but not very significant side effects of this approach.
 
-First, there is no IntelliSense on composed methods. That's why we need to use `CrudController` interface. This will help to make sure that you're injecting proper `CrudService`. 
+First, there is no IntelliSense on composed methods. That's why we need to use `CrudController` interface. This will help to make sure that you're injecting proper `CrudService`.
 
 Second, even after adding `CrudController` interface you still wouldn't see composed methods, accessible from `this` keyword, furthermore, you'll get a TS error. In order to solve this, you can do as follows:
 
@@ -780,21 +1025,21 @@ There are two additional decorators that come out of the box: `@Feature()` and `
 
 ```typescript
 enum CrudActions {
-  ReadAll = 'Read-All',
-  ReadOne = 'Read-One',
-  CreateOne = 'Create-One',
-  CreateMany = 'Create-Many',
-  UpdateOne = 'Update-One',
-  ReplaceOne = 'Replace-One',
-  DeleteOne = 'Delete-One',
+  ReadAll = "Read-All",
+  ReadOne = "Read-One",
+  CreateOne = "Create-One",
+  CreateMany = "Create-Many",
+  UpdateOne = "Update-One",
+  ReplaceOne = "Replace-One",
+  DeleteOne = "Delete-One"
 }
 ```
 
 `ACLGuard` dummy example with helper functions `getFeature` and `getAction`:
 
 ```typescript
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
-import { getFeature, getAction } from '@nestjsx/crud';
+import { Injectable, CanActivate, ExecutionContext } from "@nestjs/common";
+import { getFeature, getAction } from "@nestjsx/crud";
 
 @Injectable()
 export class ACLGuard implements CanActivate {

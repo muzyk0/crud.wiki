@@ -6,8 +6,9 @@
 
 - [Query params](#query-params)
   - [select](#select)
-  - [filter](#filter)
+  - [search](#search)
   - [filter conditions](#filter-conditions)
+  - [filter](#filter)
   - [or](#or)
   - [sort](#sort)
   - [join](#join)
@@ -24,6 +25,8 @@
 By default, we support these param names:
 
 `fields`, `select` - get selected fields in GET result
+
+`s` - search conditions (`$and`, `$or` with all possible variations)
 
 `filter` - filter GET result by `AND` type of condition
 
@@ -57,45 +60,83 @@ _Example:_
 
 > ?fields=**email**,**name**
 
+### search
+
+Adds a search condition as a JSON string to you request. You can combine `$and`, `$or` and use any [condition](#filter-conditions) you need. Make sure it's being sent encoded or just use [`RequestQueryBuilder`](#frontend-usage)
+
+_Syntax:_
+
+> ?s={"name": "Michael"}
+
+_Some examples:_
+
+- Search by field `name` that can be either `null` OR equals `Superman`
+
+> ?s={"name": {"**\$or**": {"**\$isnull**": true, "**\$eq**": "Superman"}}}
+
+- Search an entity where `isActive` is `true` AND `createdAt` not equal `2008-10-01T17:04:32`
+
+> ?s={"**\$and**": [{"isActive": true}, {"createdAt": {"**$ne**": "2008-10-01T17:04:32"}}]}
+
+...which is the same as:
+
+> ?s={"isActive": true, "createdAt": {"**\$ne**": "2008-10-01T17:04:32"}}
+
+- Search an entity where `isActive` is `false` OR `updatedAt` is not `null`
+
+> ?s={"**\$or**": [{"isActive": false}, {"updatedAt": {"**$notnull**": true}}]}
+
+So the amount of combinations is really huge.
+
+**_Notice:_** if search query param is present, then [filter](#filter) and [or](#or) query params will be ignored.
+
+### filter conditions
+
+- **`$eq`** (`=`, equal)
+- **`$ne`** (`!=`, not equal)
+- **`$gt`** (`>`, greater than)
+- **`$lt`** (`<`, lower that)
+- **`$gte`** (`>=`, greater than or equal)
+- **`$lte`** (`<=`, lower than or equal)
+- **`$starts`** (`LIKE val%`, starts with)
+- **`$ends`** (`LIKE %val`, ends with)
+- **`$cont`** (`LIKE %val%`, contains)
+- **`$excl`** (`NOT LIKE %val%`, not contains)
+- **`$in`** (`IN`, in range, **_accepts multiple values_**)
+- **`$notin`** (`NOT IN`, not in range, **_accepts multiple values_**)
+- **`$isnull`** (`IS NULL`, is NULL, **_doesn't accept value_**)
+- **`$notnull`** (`IS NOT NULL`, not NULL, **_doesn't accept value_**)
+- **`$between`** (`BETWEEN`, between, **_accepts two values_**)
+- **`$eqL`** (`LOWER(field) =`, equal)
+- **`$neL`** (`LOWER(field) !=`, not equal)
+- **`$startsL`** (`LIKE|ILIKE val%`)
+- **`$endsL`** (`LIKE|ILIKE %val`, ends with)
+- **`$contL`** (`LIKE|ILIKE %val%`, contains)
+- **`$exclL`** (`NOT LIKE|ILIKE %val%`, not contains)
+- **`$inL`** (`LOWER(field) IN`, in range, **_accepts multiple values_**)
+- **`$notinL`** (`LOWER(field) NOT IN`, not in range, **_accepts multiple values_**)
+
 ### filter
 
 Adds fields request condition (multiple conditions) to your request.
 
 _Syntax:_
 
-> ?filter=**field**||**condition**||**value**
+> ?filter=**field**||**\$condition**||**value**
 
-> ?join=**relation**&filter=**relation**.**field**||**condition**||**value**
+> ?join=**relation**&filter=**relation**.**field**||**\$condition**||**value**
 
 **_Notice:_** Using nested filter shall join relation first.
 
 _Examples:_
 
-> ?filter=**name**||**eq**||**batman**
+> ?filter=**name**||**\$eq**||**batman**
 
-> ?filter=**isVillain**||**eq**||**false**&filter=**city**||**eq**||**Arkham** (multiple filters are treated as a combination of `AND` type of conditions)
+> ?filter=**isVillain**||**\$eq**||**false**&filter=**city**||**\$eq**||**Arkham** (multiple filters are treated as a combination of `AND` type of conditions)
 
-> ?filter=**shots**||**in**||**12**,**26** (some conditions accept multiple values separated by commas)
+> ?filter=**shots**||**\$in**||**12**,**26** (some conditions accept multiple values separated by commas)
 
-> ?filter=**power**||**isnull** (some conditions don't accept value)
-
-### filter conditions
-
-- **`eq`** (`=`, equal)
-- **`ne`** (`!=`, not equal)
-- **`gt`** (`>`, greater than)
-- **`lt`** (`<`, lower that)
-- **`gte`** (`>=`, greater than or equal)
-- **`lte`** (`<=`, lower than or equal)
-- **`starts`** (`LIKE val%`, starts with)
-- **`ends`** (`LIKE %val`, ends with)
-- **`cont`** (`LIKE %val%`, contains)
-- **`excl`** (`NOT LIKE %val%`, not contains)
-- **`in`** (`IN`, in range, **_accepts multiple values_**)
-- **`notin`** (`NOT IN`, not in range, **_accepts multiple values_**)
-- **`isnull`** (`IS NULL`, is NULL, **_doesn't accept value_**)
-- **`notnull`** (`IS NOT NULL`, not NULL, **_doesn't accept value_**)
-- **`between`** (`BETWEEN`, between, **_accepts two values_**)
+> ?filter=**power**||**\$isnull** (some conditions don't accept value)
 
 ### or
 
@@ -103,7 +144,7 @@ Adds `OR` conditions to the request.
 
 _Syntax:_
 
-> ?or=**field**||**condition**||**value**
+> ?or=**field**||**\$condition**||**value**
 
 It uses the same [filter conditions](#filter-conditions).
 
@@ -111,22 +152,22 @@ _Rules and examples:_
 
 - If there is only **one** `or` present (without `filter`) then it will be interpreted as simple [filter](#filter):
 
-> ?or=**name**||**eq**||**batman**
+> ?or=**name**||**\$eq**||**batman**
 
 - If there are **multiple** `or` present (without `filter`) then it will be interpreted as a compination of `OR` conditions, as follows:  
   `WHERE {or} OR {or} OR ...`
 
-> ?or=**name**||**eq**||**batman**&or=**name**||**eq**||**joker**
+> ?or=**name**||**\$eq**||**batman**&or=**name**||**\$eq**||**joker**
 
 - If there are **one** `or` and **one** `filter` then it will be interpreted as `OR` condition, as follows:  
   `WHERE {filter} OR {or}`
 
-> ?filter=**name**||**eq**||**batman**&or=**name**||**eq**||**joker**
+> ?filter=**name**||**\$eq**||**batman**&or=**name**||**\$eq**||**joker**
 
 - If present **both** `or` and `filter` in any amount (**one** or **miltiple** each) then both interpreted as a combitation of `AND` conditions and compared with each other by `OR` condition, as follows:  
   `WHERE ({filter} AND {filter} AND ...) OR ({or} AND {or} AND ...)`
 
-> ?filter=**type**||**eq**||**hero**&filter=**status**||**eq**||**alive**&or=**type**||**eq**||**villain**&or=**status**||**eq**||**dead**
+> ?filter=**type**||**\$eq**||**hero**&filter=**status**||**\$eq**||**alive**&or=**type**||**\$eq**||**villain**&or=**status**||**\$eq**||**dead**
 
 ### sort
 
@@ -221,22 +262,23 @@ It has `RequestQueryBuilder` class that helps building a query string and custom
 It has a static method `setOptions` that alows you to set different params names (defaults are shown):
 
 ```typescript
-import { RequestQueryBuilder } from '@nestjsx/crud-request';
+import { RequestQueryBuilder } from "@nestjsx/crud-request";
 
 RequestQueryBuilder.setOptions({
-  delim: '||',
-  delimStr: ',',
+  delim: "||",
+  delimStr: ",",
   paramNamesMap: {
-    fields: ['fields', 'select'],
-    filter: ['filter[]', 'filter'],
-    or: ['or[]', 'or'],
-    join: ['join[]', 'join'],
-    sort: ['sort[]', 'sort'],
-    limit: ['per_page', 'limit'],
-    offset: ['offset'],
-    page: ['page'],
-    cache: ['cache'],
-  },
+    fields: ["fields", "select"],
+    search: "s",
+    filter: ["filter[]", "filter"],
+    or: ["or[]", "or"],
+    join: ["join[]", "join"],
+    sort: ["sort[]", "sort"],
+    limit: ["per_page", "limit"],
+    offset: ["offset"],
+    page: ["page"],
+    cache: ["cache"]
+  }
 });
 ```
 
@@ -245,16 +287,42 @@ RequestQueryBuilder.setOptions({
 You can compose a query string in a chaining methods manner:
 
 ```typescript
-import { RequestQueryBuilder, CondOperator } from '@nestjsx/crud-request';
+import { RequestQueryBuilder, CondOperator } from "@nestjsx/crud-request";
 
-const queryString = RequestQueryBuilder
-  .create()
-  .select(['foo', 'bar'])
-  .setFilter({ field: 'foo', operator: CondOperator.NOT_NULL })
-  .setOr({ field: 'bar', operator: CondOperator.NOT_EQUALS, value: 'test' })
-  .setJoin({ field: 'company' })
-  .setJoin({ field: 'profile', select: ['name', 'email'] })
-  .sortBy({ field: 'bar', order: 'DECS' })
+const qb = RequestQueryBuilder.create();
+
+// set search
+
+qb.search({
+  $or: [
+    {
+      foo: {
+        $notnull: true
+      },
+      baz: 1
+    },
+    {
+      bar: {
+        $ne: "test"
+      }
+    }
+  ]
+});
+
+// is actually the same as:
+
+qb.setFilter({ field: "foo", operator: CondOperator.NOT_NULL })
+  .setFilter({ field: "baz": operator: "$eq", value: 1 })
+  .setOr({
+    field: "bar",
+    operator: CondOperator.NOT_EQUALS,
+    value: "test"
+  });
+
+qb.select(["foo", "bar"])
+  .setJoin({ field: "company" })
+  .setJoin({ field: "profile", select: ["name", "email"] })
+  .sortBy({ field: "bar", order: "DECS" })
   .setLimit(20)
   .setPage(3)
   .resetCache()
@@ -264,21 +332,13 @@ const queryString = RequestQueryBuilder
 Or, you can path all params to the `create` method:
 
 ```typescript
-const queryString = RequestQueryBuilder
-  .create({
-    fields: ['name', 'email'],
-    filter: [
-      { field: 'updatedAt', operator: CondOperator.NOT_NULL }
-    ],
-    join: [
-      { field: 'company' }
-    ],
-    sort: [
-      { field: 'id', order: 'DESC' }
-    ],
-    page: 1,
-    limit: 25,
-    resetCache: true,
-  })
-  .query();
+const queryString = RequestQueryBuilder.create({
+  fields: ["name", "email"],
+  search: { isActive: true },
+  join: [{ field: "company" }],
+  sort: [{ field: "id", order: "DESC" }],
+  page: 1,
+  limit: 25,
+  resetCache: true
+}).query();
 ```
