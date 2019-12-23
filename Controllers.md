@@ -35,7 +35,7 @@ npm i @nestjsx/crud class-transformer class-validator
 
 Let's take a look at the example of using `@nestjsx/crud` with TypeORM.
 
-Assume we have some TypeORM **enitity**:
+Assume we have some TypeORM **entity**:
 
 ```typescript
 import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
@@ -743,9 +743,13 @@ In order to perform data filtering for authenticated requests, we provide `@Crud
 
 `property` - property on the `Request` object where user's data stored after successful authentication. Can be set [globally](#global-options) as well.
 
-`filter` - a function that should return [search](https://github.com/nestjsx/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$and` condition.
+`filter` - a function that should return [search](https://github.com/nestjsx/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$and` condition:
+
+> `{Auth condition} AND {Path params} AND {Search|Filter}`
 
 `or` - a function that should return [search](https://github.com/nestjsx/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$or` condition. If it's used then `filter` function will be ignored.
+
+> `{Auth condition} OR ({Path params} AND {Search|Filter})`
 
 `persist` - a function that can return an object that will be added to the DTO on `create`, `update`, `replace` actions. Useful in case if you need to prevent changing some sensitive entity properties even if it's allowed in DTO validation.
 
