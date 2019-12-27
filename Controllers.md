@@ -683,6 +683,15 @@ In order to reduce some repetition in your `CrudOptions` in every controller you
     cache?: number | false;
     alwaysPaginate?: boolean;
   };
+  serialize?: {
+    getMany?: false;
+    get?: false;
+    create?: false;
+    createMany?: false;
+    update?: false;
+    replace?: false;
+    delete?: false;
+  };
 }
 ```
 
@@ -693,6 +702,8 @@ In order to reduce some repetition in your `CrudOptions` in every controller you
 `params` are the same as [here](#params).
 
 `query` are similar to options described [here](#query) except the fact that `limit`, `maxLimit`, `cache`, `alwaysPaginate` can be applied only.
+
+`serialize` allows you to globally disable [serialization](#serialize) for particular actions.
 
 So in order to apply global options you need load them in your **main.ts (index.ts) file BEFORE you import `AppModule` class**. That's because TypeScript decorators are executed when we declare our class but not when we create new class instance. So in your `main.ts`:
 
