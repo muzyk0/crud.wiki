@@ -10,7 +10,11 @@ The project follows monorepository structural practice and contains several pack
 - [**@nestjsx/crud-typeorm**](https://www.npmjs.com/package/@nestjsx/crud-typeorm) - TypeORM package which provides base `TypeOrmCrudService` with methods for CRUD database operations for relational databases ([docs]())
 - [**@nestjsx/crud-request**](https://www.npmjs.com/package/@nestjsx/crud-request) - request builder/parser package wich provides `RequestQueryBuilder` class for a frontend usage and `RequestQueryParser` that is being used internaly for handling and validating query/path params on a backend side ([docs]())
 
-## Tests
+## Cloning and running tests
+
+1. Clone this repository.
+
+2. Run preparational scripts:
 
 ```shell
 docker-compose up -d
@@ -19,24 +23,17 @@ yarn build
 yarn test
 ```
 
-## Example projects
+## Running an example project
 
-Example projects can be found under [integration](https://github.com/nestjsx/crud/tree/master/integration) folder.
+1. Clone and [prepare](#cloning-and-running-tests) an example project.
 
-### Bootstrap
-
-```shell
-docker-compose up -d
-yarn bootstrap
-```
-
-### To run crud-typeorm
+2. Start a project:
 
 ```shell
 yarn db:prepare:typeorm
 yarn start:typeorm
 ```
 
-### Usage
+3. Use `http://localhost:3000/docs` to try it out.
 
-Use `http://localhost:3000/docs` to try it out.
+4. the code of example projects can be found under [integration](https://github.com/nestjsx/crud/tree/master/integration) folder.

@@ -31,6 +31,12 @@
 npm i @nestjsx/crud class-transformer class-validator
 ```
 
+### Using TypeORM
+
+```shell
+npm i @nestjsx/crud-typeorm @nestjs/typeorm typeorm
+```
+
 ## Getting started
 
 Let's take a look at the example of using `@nestjsx/crud` with TypeORM.
@@ -76,8 +82,8 @@ import { CompaniesService } from "./companies.service";
 
 @Crud({
   model: {
-    type: Company
-  }
+    type: Company,
+  },
 })
 @Controller("companies")
 export class CompaniesController implements CrudController<Company> {
@@ -99,7 +105,7 @@ import { CompaniesController } from "./companies.controller";
   imports: [TypeOrmModule.forFeature([Company])],
   providers: [CompaniesService],
   exports: [CompaniesService],
-  controllers: [CompaniesController]
+  controllers: [CompaniesController],
 })
 export class CompaniesModule {}
 ```
@@ -279,33 +285,33 @@ Also, you can disable `id` param if you want to have only few routs without any 
 ```typescript
 @Crud({
   model: {
-    type: User
+    type: User,
   },
   routes: {
-    only: ["getOneBase", "updateOneBase"]
+    only: ["getOneBase", "updateOneBase"],
   },
   params: {
     id: {
       primary: true,
-      disabled: true
-    }
+      disabled: true,
+    },
   },
   query: {
     join: {
       company: {
-        eager: true
+        eager: true,
       },
       profile: {
-        eager: true
-      }
-    }
-  }
+        eager: true,
+      },
+    },
+  },
 })
 @CrudAuth({
   property: "user",
   filter: (user: User) => ({
-    id: user.id
-  })
+    id: user.id,
+  }),
 })
 @Controller("me")
 export class MeController {
@@ -459,8 +465,8 @@ This option can be used in two scenarios:
     {
       field: "isActive",
       operator: "$ne",
-      value: false
-    }
+      value: false,
+    },
   ];
 }
 ```
@@ -561,8 +567,8 @@ Each relation option can have (all below are optional):
   sort: [
     {
       field: "id",
-      order: "DESC"
-    }
+      order: "DESC",
+    },
   ];
 }
 ```
@@ -824,17 +830,11 @@ export class Company extends BaseEntity {
    * Relations
    */
 
-  @OneToMany(
-    type => User,
-    u => u.company
-  )
-  @Type(t => User)
+  @OneToMany((type) => User, (u) => u.company)
+  @Type((t) => User)
   users: User[];
 
-  @OneToMany(
-    type => Project,
-    p => p.company
-  )
+  @OneToMany((type) => Project, (p) => p.company)
   projects: Project[];
 }
 ```
@@ -939,7 +939,7 @@ import {
   Override,
   CrudRequest,
   ParsedRequest,
-  ParsedBody
+  ParsedBody,
   CreateManyDto,
 } from '@nestjsx/crud';
 
@@ -1046,7 +1046,7 @@ enum CrudActions {
   CreateMany = "Create-Many",
   UpdateOne = "Update-One",
   ReplaceOne = "Replace-One",
-  DeleteOne = "Delete-One"
+  DeleteOne = "Delete-One",
 }
 ```
 
