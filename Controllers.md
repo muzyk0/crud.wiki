@@ -524,6 +524,7 @@ import { SCondition } from '@nestjsx/crud-request'
   join: {
     profile: {
       persist: ['name'],
+      exclude: ['token'],
       eager: true,
       require: true,
     },
@@ -531,7 +532,8 @@ import { SCondition } from '@nestjsx/crud-request'
       allow: ['content'],
     },
     notifications: {
-      exclude: ['token']
+      eager: true,
+      select: false,
     },
     company: {},
     'company.projects': {
@@ -559,6 +561,7 @@ Each relation option can have (all below are optional):
 `eager` - type `boolean` - whether or not current relation should persist in every GET response.
 `require` - should a relation be required or not. For RMDBS means use either `INNER` or `LEFT` join. Default: `false`.  
 `alias` - set alias for a relation.
+`select` - type `boolean` - if `false` then the relation will be joined but not selected and not included in the response.
 
 #### sort
 
