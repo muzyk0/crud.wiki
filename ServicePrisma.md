@@ -16,6 +16,7 @@ Every `PrismaCrudService` needs:
 
 - `modelName`
 - `scalarFields`
+- `stringFields` when `filter` or `or` query params should stay string-typed for Prisma
 - `primaryKeys`
 - `whereUnique(params, entity)`
 
@@ -37,6 +38,7 @@ import { Company } from './company.model';
 const companyModel = definePrismaCrudModelConfig<Company>({
   modelName: 'Company',
   scalarFields: ['id', 'name', 'domain', 'description', 'deletedAt'],
+  stringFields: ['name', 'domain', 'description'],
   primaryKeys: ['id'],
   softDelete: {
     field: 'deletedAt',
@@ -128,7 +130,7 @@ export class UsersController {
 }
 ```
 
-The corresponding Prisma model config uses `relationMap`, `softDelete`, and `whereUnique` to make the service behavior explicit. `allowParamsOverride` stays `false` unless a route opts in, so route params continue to win over payload values on endpoints such as `POST /companies/:companyId/users` and `PATCH /companies/:companyId/users/:id`.
+The corresponding Prisma model config uses `relationMap`, `stringFields`, `softDelete`, and `whereUnique` to make the service behavior explicit. `allowParamsOverride` stays `false` unless a route opts in, so route params continue to win over payload values on endpoints such as `POST /companies/:companyId/users` and `PATCH /companies/:companyId/users/:id`.
 
 ## Migration from TypeORM
 
@@ -172,6 +174,7 @@ Additional notes:
 - Request-level cache settings are a no-op by default and only become active when PrismaCrudOptions.cache is provided.
 - When PrismaCrudOptions.cache is enabled, provide `get(key)` and/or `set(key, value, ttl)` so the adapter can wrap normalized Prisma args with request-scoped cache reads and writes.
 - Mutation lookups and post-write refetches bypass that cache so write paths do not reuse stale read results.
+- Declare `stringFields` on root and relation config anywhere legacy `filter` or `or` values such as `5` must remain `"5"` for Prisma string operators.
 - Join aliases remain compatibility metadata only and do not drive Prisma query generation.
 - Soft delete behavior must be declared through softDelete config rather than ORM-specific decorators.
 - `returnShallow` is honored for create, update, and replace routes, `returnDeleted` is honored for delete routes, and `returnRecovered` is honored for recover routes. When `returnShallow` is false, create, update, and replace refetch the entity inside the current request scope when they can resolve a primary-key lookup. Delete and recover return a body only when their route flag is enabled.
