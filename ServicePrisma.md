@@ -170,5 +170,7 @@ Known non-goals:
 Additional notes:
 
 - Request-level cache settings are a no-op by default and only become active when PrismaCrudOptions.cache is provided.
+- When PrismaCrudOptions.cache is enabled, provide `get(key)` and/or `set(key, value, ttl)` so the adapter can wrap normalized Prisma args with request-scoped cache reads and writes.
 - Join aliases remain compatibility metadata only and do not drive Prisma query generation.
 - Soft delete behavior must be declared through softDelete config rather than ORM-specific decorators.
+- `returnShallow` is honored for create, update, and replace routes, `returnDeleted` is honored for delete routes, and `returnRecovered` is honored for recover routes. When those flags are unset, the service refetches the entity inside the current request scope when it can resolve a primary-key lookup.
