@@ -26,6 +26,7 @@
 
 - [Description](https://github.com/nestjsx/crud/wiki/Services#description)
 - [TypeORM](https://github.com/nestjsx/crud/wiki/ServiceTypeorm)
+- [Prisma](https://github.com/nestjsx/crud/wiki/ServicePrisma)
 
 ### Requests
 
