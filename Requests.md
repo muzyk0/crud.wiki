@@ -44,7 +44,7 @@ By default, we support these param names:
 
 `cache` - reset cache (if was enabled) and receive resources directly from the DB
 
-**_Notice:_** You can easily map your own query params names and chose another string delimiters by applying [global options](https://github.com/nestjsx/crud/wiki/Controllers#global-options).
+**_Notice:_** You can easily map your own query params names and chose another string delimiters by applying [global options](https://github.com/muzyk0/crud/wiki/Controllers#global-options).
 
 Here is the description of each of those using default params names:
 
@@ -185,7 +185,7 @@ _Examples:_
 
 ### join
 
-Receive joined relational objects in GET result (with all or selected fields). You can join as many relations as allowed in your [CrudOptions](https://github.com/nestjsx/crud/wiki/Controllers#join).
+Receive joined relational objects in GET result (with all or selected fields). You can join as many relations as allowed in your [CrudOptions](https://github.com/muzyk0/crud/wiki/Controllers#join).
 
 _Syntax:_
 

@@ -4,8 +4,8 @@
 
 Here is the list of supported ORMs and those that are going to be implemented in the nearest future:
 
-- [x] [TypeORM](https://typeorm.io) - [@nestjsx/crud-typeorm](https://www.npmjs.com/package/@nestjsx/crud) - [docs](https://github.com/nestjsx/crud/wiki/ServiceTypeorm)
-- [x] [Prisma](https://www.prisma.io/) - `@nestjsx/crud-prisma` - [docs](https://github.com/nestjsx/crud/wiki/ServicePrisma)
+- [x] [TypeORM](https://typeorm.io) - [@nestjsx/crud-typeorm](https://www.npmjs.com/package/@nestjsx/crud) - [docs](https://github.com/muzyk0/crud/wiki/ServiceTypeorm)
+- [x] [Prisma](https://www.prisma.io/) - `@nestjsx/crud-prisma` - [docs](https://github.com/muzyk0/crud/wiki/ServicePrisma)
 - [ ] [Mongoose](https://mongoosejs.com/)
 - [ ] [Sequelize](http://docs.sequelizejs.com/)
 

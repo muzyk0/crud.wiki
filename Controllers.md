@@ -704,7 +704,7 @@ In order to reduce some repetition in your `CrudOptions` in every controller you
 }
 ```
 
-`queryParser` are options for `RequestQueryParser` that is being used in `CrudRequestInterceptor` to parse/validate query and path params. Frontend has similar [customization](https://github.com/nestjsx/crud/wiki/Requests#customize) ability.
+`queryParser` are options for `RequestQueryParser` that is being used in `CrudRequestInterceptor` to parse/validate query and path params. Frontend has similar [customization](https://github.com/muzyk0/crud/wiki/Requests#customize) ability.
 
 `routes` are the same as [here](#routes).
 
@@ -763,11 +763,11 @@ In order to perform data filtering for authenticated requests, we provide `@Crud
 
 `property` - property on the `Request` object where user's data stored after successful authentication. Can be set [globally](#global-options) as well.
 
-`filter` - a function that should return [search](https://github.com/nestjsx/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$and` condition:
+`filter` - a function that should return [search](https://github.com/muzyk0/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$and` condition:
 
 > `{Auth condition} AND {Path params} AND {Search|Filter}`
 
-`or` - a function that should return [search](https://github.com/nestjsx/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$or` condition. If it's used then `filter` function will be ignored.
+`or` - a function that should return [search](https://github.com/muzyk0/crud/wiki/Requests#search) condition and will be added to the query search params and path params as a `$or` condition. If it's used then `filter` function will be ignored.
 
 > `{Auth condition} OR ({Path params} AND {Search|Filter})`
 

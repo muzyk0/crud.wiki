@@ -6,7 +6,7 @@
 
 The project follows monorepository structural practice and contains several packages:
 
-- [**@nestjsx/crud**](https://www.npmjs.com/package/@nestjsx/crud) - core package which provides `@Crud()` decorator for endpoints generation, global configuration, validation, helper decorators ([docs](https://github.com/nestjsx/crud/wiki/Controllers))
+- [**@nestjsx/crud**](https://www.npmjs.com/package/@nestjsx/crud) - core package which provides `@Crud()` decorator for endpoints generation, global configuration, validation, helper decorators ([docs](https://github.com/muzyk0/crud/wiki/Controllers))
 - [**@nestjsx/crud-typeorm**](https://www.npmjs.com/package/@nestjsx/crud-typeorm) - TypeORM package which provides base `TypeOrmCrudService` with methods for CRUD database operations for relational databases ([docs]())
 - [**@nestjsx/crud-request**](https://www.npmjs.com/package/@nestjsx/crud-request) - request builder/parser package wich provides `RequestQueryBuilder` class for a frontend usage and `RequestQueryParser` that is being used internaly for handling and validating query/path params on a backend side ([docs]())
 
@@ -36,4 +36,4 @@ yarn start:typeorm
 
 3. Use `http://localhost:3000/docs` to try it out.
 
-4. the code of example projects can be found under [integration](https://github.com/nestjsx/crud/tree/master/integration) folder.
+4. the code of example projects can be found under [integration](https://github.com/muzyk0/crud/tree/master/integration) folder.
